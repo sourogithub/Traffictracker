@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>City Traffic Tracker</title>
+  <link rel="stylesheet" href="app.css" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+  />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+  <style>
+    #map {
+      height: 100%;
+      width: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="logo-section">
+        <i class="fas fa-map-marker-alt"></i>
+        <h1>Traffic Tracker</h1>
+      </div>
+      
+      <div class="menu-section">
+        <button class="menu-btn active" onclick="showTask('task1')">
+          <i class="fas fa-route"></i>
+          Track Location
+        </button>
+        <button class="menu-btn" onclick="showTask('task2')">
+          <i class="fas fa-history"></i>
+          History
+        </button>
+      </div>
+
+      <div class="status-section">
+        <div class="status-card" id="accuracy-card">
+          <i class="fas fa-satellite-dish"></i>
+          <span>GPS Accuracy</span>
+          <div id="accuracy-value">Initializing...</div>
+        </div>
+        
+        <div class="status-card" id="update-card">
+          <i class="fas fa-clock"></i>
+          <span>Last Update</span>
+          <div id="last-update">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div id="map"></div>
+      <div id="display" class="display-overlay"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

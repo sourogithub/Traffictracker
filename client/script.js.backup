@@ -1,0 +1,101 @@
+const api = 'http://localhost:5000';
+
+async function signup() {
+  const mobile = document.getElementById('mobile').value;
+  const password = document.getElementById('password').value;
+
+  const res = await fetch(`${api}/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mobile, password })
+  });
+
+  const msg = await res.text();
+  document.getElementById('msg').innerText = msg;
+}
+
+async function login() {
+  const mobile = document.getElementById('mobile').value;
+  const password = document.getElementById('password').value;
+  const device = document.getElementById('device').value;
+
+  const res = await fetch(`${api}/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ mobile, password, device })
+  });
+
+  const msg = await res.text();
+  document.getElementById('msg').innerText = msg;
+  
+  console.log(res.status);
+  
+  console.log(msg);
+  
+  if (res.ok) {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+		  window.current_pos = function() {
+			  return latitude, longitude;
+		  };
+          const locRes = await fetch(`${api}/save-location`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ latitude, longitude })
+          });
+
+          if (!locRes.ok) {
+            console.warn('Failed to save location');
+          }
+          const locMsg = await locRes.text();
+          console.log('Save location response:', locRes.status, locMsg);
+          console.log('Location sent to server:', latitude, longitude);
+
+          // ✅ Only redirect if location fetch and save succeeded
+          window.location.href = 'app.html';
+        },
+        (error) => {
+          console.error('Location error:', error.message);
+
+          // ✅ Popup prompt if location access is blocked or denied
+          alert('Location access is required to use this app. Please enable location permissions in your browser or app settings and try again.');
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000, // 10 seconds
+          maximumAge: 0
+        }
+      );
+    } else {
+      alert('Geolocation is not supported by this browser.');
+    }
+  }
+}
+
+async function pollSession() {
+  try {
+    const res = await fetch(`${api}/session-check`, {
+      method: 'GET',
+      credentials: 'include'
+    });
+
+    if (res.ok) {
+      if (window.location.pathname.includes('index.html')) {
+        window.location.href = '/app.html';
+      }
+    } else {
+      if (window.location.pathname.includes('app.html')) {
+        window.location.href = '/index.html';
+      }
+    }
+  } catch (err) {
+    console.error('Error checking session:', err);
+  }
+}
+
+// Run session check every 3 seconds
+setInterval(pollSession, 3000); 
